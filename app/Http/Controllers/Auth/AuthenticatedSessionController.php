@@ -20,9 +20,19 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
         $request->session()->regenerate();
-        return redirect()->intended(route('dashboard', absolute: false));
-    }
+        if($request->user()->role === 'admin'){
+        return redirect()->intended(route('admin.dashboard', absolute: false));
+        }
+        elseif($request->user()->role === 'vendor'){
+            return redirect()->intended(route('vendor.dashboard', absolute: false)); 
+        }
+       elseif($request->user()->role === 'user'){
+            return redirect()->intended(route('user.dashboard', absolute: false));
+        }else{
+        return redirect()->intended(route('login'))->with('error', 'Dados incorretos!');
+        }
 
+    }
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
